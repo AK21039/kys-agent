@@ -10,3 +10,7 @@ node_modules/
 .next/
 dist/
 *.bundle
+
+# on-prem sunucu gunlukleri (start-kys.ps1 / publish-kys.ps1)
+/kys-*.log*
+/publish-kys.log
