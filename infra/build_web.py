@@ -1,7 +1,7 @@
 """AI Studio web istemcisini (origin/ai dalı) derleyip depo kökündeki `web-dist/` klasörüne koyar.
 
 Kullanım (venv Python ile, depo kökünden):
-    python infra/build_web.py [--base /qa/app/] [--no-fetch]
+    python infra/build_web.py [--base /qa/] [--no-fetch]
 
 - origin/ai dalı fetch edilir, `%LOCALAPPDATA%\kys-agent\web-src` altına AYRIK (detached) git worktree olarak alınır
   (ai dalına commit atılmaz, main'e merge edilmez).
@@ -44,7 +44,7 @@ def find_npm_cli(node: Path) -> Path:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--base", default="/qa/app/", help="uygulamanın yayınlanacağı yol (varsayılan /qa/app/)")
+    ap.add_argument("--base", default="/qa/", help="uygulamanın yayınlanacağı yol (varsayılan /qa/)")
     ap.add_argument("--no-fetch", action="store_true", help="git fetch yapma")
     args = ap.parse_args()
     base = "/" + args.base.strip("/") + "/"

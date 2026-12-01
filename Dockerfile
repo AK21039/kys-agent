@@ -2,7 +2,7 @@
 # veya KYS_DB_URL ile açılışta indirilir. Herhangi bir konteyner platformunda çalışır (Cloud Run, Koyeb,
 # Render, Hugging Face Spaces, VPS...). Ayrıntılar: docs/DEPLOY.md
 
-# 1. aşama: React web uygulaması (src/) → /web/dist; backend bunu {base}/app/ altından sunar
+# 1. aşama: React web uygulaması (src/) → /web/dist; backend bunu {base}/ altından sunar
 FROM node:20-alpine AS web
 WORKDIR /web
 COPY package.json package-lock.json ./

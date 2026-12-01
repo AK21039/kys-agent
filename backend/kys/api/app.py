@@ -2,8 +2,8 @@
 
 Salt okunur çalışır: veritabanı ofiste üretilir (`kys publish`), konteynere bağlanır veya KYS_DB_URL'den indirilir.
 Yollar KYS_BASE_PATH altındadır (varsayılan /qa → paktenops.com/qa):
-    GET  /qa/                  web sayfası
-    GET  /qa/app/              AI Studio web uygulaması (yalnızca KYS_WEB_DIR / web-dist varsa; token istemez)
+    GET  /qa/                  web uygulaması (KYS_WEB_DIR / web-dist varsa; yoksa eski sade sayfa)
+    GET  /qa/app/              eski adres → /qa/ yönlendirmesi
     GET  /qa/api/health        durum (kimlik doğrulamasız)
     GET  /qa/api/stats | documents | documents/{code} | search?q= | references
     POST /qa/api/decisions/check  multipart `file` (xlsx/csv karar matrisi) → satır başına kaynaklı kontrol (JSON);
@@ -111,10 +111,10 @@ class _TokenGuard:
 
 
 # Web uygulaması API adresi ayarlanmamışsa (localStorage kys_api_base boş) bulunduğu yolun üstünü kullanır:
-# https://host/qa/app/ → https://host/qa (paktenops.com/qa proxy'sinde de çalışır). Kullanıcı değer girdiyse dokunmaz.
+# https://host/qa/ → https://host/qa (paktenops.com/qa proxy'sinde de çalışır; eski /qa/app/ de aynı). Kullanıcı değer girdiyse dokunmaz.
 _API_BASE_SCRIPT = (
     "<script>try{if(!localStorage.getItem('kys_api_base')){localStorage.setItem('kys_api_base',"
-    r"location.origin+location.pathname.replace(/\/app(\/.*)?$/,''));}}catch(e){}</script>"
+    r"location.origin+location.pathname.replace(/\/(app(\/.*)?)?$/,''));}}catch(e){}</script>"
 )
 
 
@@ -127,30 +127,41 @@ def find_web_dir(configured: Path | None) -> Path | None:
 
 
 def _add_web_routes(app: FastAPI, base: str, web_dir: Path) -> None:
-    """{base}/app altında statik web uygulaması + SPA geri dönüşü. Token istemez (veri API'den token'la gelir)."""
+    """{base}/ adresinde statik web uygulaması. Token istemez (veri API'den token'la gelir).
+
+    Uygulama adres yolu kullanmaz (tek sayfa, durum bellekte); bu yüzden genel bir yakalama rotası yoktur:
+    yalnız derleme klasöründeki dosyalar sunulur, {base}/mcp ve {base}/api etkilenmez.
+    """
     index_html = (web_dir / "index.html").read_text(encoding="utf-8")
     head = index_html.lower().find("<head>")
     page = (index_html[:head + 6] + _API_BASE_SCRIPT + index_html[head + 6:]) if head >= 0 else _API_BASE_SCRIPT + index_html
     no_cache = {"Cache-Control": "no-cache"}
 
-    @app.get(f"{base}/app", include_in_schema=False)
-    def app_redirect():
-        return RedirectResponse(f"{base}/app/")
-
-    @app.get(f"{base}/app/", include_in_schema=False)
+    @app.get(f"{base}/", include_in_schema=False)
     def app_index():
         return HTMLResponse(page, headers=no_cache)
 
-    @app.get(f"{base}/app/{{path:path}}", include_in_schema=False)
-    def app_file(path: str):
-        f = (web_dir / path).resolve()
-        if f.is_file() and f.is_relative_to(web_dir) and f.name != "index.html":
-            immutable = path.startswith("assets/")
-            return FileResponse(f, headers={"Cache-Control": "public, max-age=31536000, immutable" if immutable
-                                            else "public, max-age=3600"})
-        if "." in path.rsplit("/", 1)[-1]:  # eksik dosya (js/css/png...) index.html olarak dönmesin
+    @app.get(f"{base}/assets/{{path:path}}", include_in_schema=False)
+    def app_asset(path: str):
+        f = (web_dir / "assets" / path).resolve()
+        if not (f.is_file() and f.is_relative_to(web_dir / "assets")):
             raise HTTPException(404, "Dosya yok")
-        return HTMLResponse(page, headers=no_cache)  # SPA geri dönüşü
+        return FileResponse(f, headers={"Cache-Control": "public, max-age=31536000, immutable"})
+
+    def add_root_file(f: Path) -> None:
+        @app.get(f"{base}/{f.name}", include_in_schema=False)
+        def app_root_file():
+            return FileResponse(f, headers={"Cache-Control": "public, max-age=3600"})
+
+    for f in sorted(web_dir.iterdir()):  # favicon vb. kök dosyalar
+        if f.is_file() and f.name != "index.html":
+            add_root_file(f)
+
+    # Eski adres ({base}/app/...) kayıtlı yer imleri için yeni adrese yönlenir.
+    @app.get(f"{base}/app", include_in_schema=False)
+    @app.get(f"{base}/app/{{path:path}}", include_in_schema=False)
+    def app_old_path(path: str = ""):
+        return RedirectResponse(f"{base}/")
 
 
 def create_app(db_path: Path | str | None = None) -> FastAPI:
@@ -194,17 +205,18 @@ def create_app(db_path: Path | str | None = None) -> FastAPI:
                            allow_headers=["Authorization", "Content-Type", "X-LLM-Provider", "X-LLM-Key"])
 
     if base:
+        @app.get("/", include_in_schema=False)  # http://bakim:3007 → /qa/
         @app.get(base, include_in_schema=False)
         def to_index():
             return RedirectResponse(f"{base}/")
 
-    @app.get(f"{base}/", response_class=HTMLResponse, include_in_schema=False)
-    def index():
-        return resources.files("kys").joinpath("api/static/index.html").read_text(encoding="utf-8")
-
     web_dir = find_web_dir(s.web_dir)
     if web_dir:
         _add_web_routes(app, base, web_dir.resolve())
+    else:  # derlenmiş arayüz yoksa eski sade sayfa
+        @app.get(f"{base}/", response_class=HTMLResponse, include_in_schema=False)
+        def index():
+            return resources.files("kys").joinpath("api/static/index.html").read_text(encoding="utf-8")
 
     @app.get(f"{base}/api/health")
     def health():

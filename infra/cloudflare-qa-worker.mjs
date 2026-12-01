@@ -19,7 +19,7 @@ export default {
       return new Response("This address is closed; use https://qa.paktenops.com", { status: 403 });
     }
     if (url.pathname === "/" || url.pathname === "") {
-      return Response.redirect(url.origin + "/qa/app/", 302);
+      return Response.redirect(url.origin + "/qa/", 302);
     }
 
     url.protocol = "https:";

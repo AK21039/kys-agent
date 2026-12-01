@@ -6,7 +6,7 @@ Yazilabilir tek kopya bakim PC'dedir; Cloud Run `kys-qa` salt okunur yansidir.
 
 | Parca | Nerede | Not |
 |---|---|---|
-| On-prem sunucu | Gorev `KYS-Server` → `start-kys.ps1` (kayit `register-kys-autostart.ps1`) | `0.0.0.0:3007`, `KYS_WRITABLE=1`, DB `data\kys-agent\kys.db`, arayuz `dist\`. LAN: `http://10.10.20.87:3007/qa/app/`. KYS_ACCESS_TOKEN bos (LAN'da giris yok). PaktenCare SETUP.md §9 deseni; port PaktenCare SETUP §9.1.3 tablosunda |
+| On-prem sunucu | Gorev `KYS-Server` → `start-kys.ps1` (kayit `register-kys-autostart.ps1`) | `0.0.0.0:3007`, `KYS_WRITABLE=1`, DB `data\kys-agent\kys.db`, arayuz `dist\`. LAN: `http://bakim:3007` (→ `/qa/`). KYS_ACCESS_TOKEN bos (LAN'da giris yok). PaktenCare SETUP.md §9 deseni; port PaktenCare SETUP §9.1.3 tablosunda |
 | On-prem guncelleme | `guncelle-kys.ps1` | git pull --ff-only, gerekirse pip/vite build, gorev yeniden baslatilir, health beklenir |
 | Cloud Run kodu | Cloud Build tetikleyicisi `kys-qa-main-deploy` (europe-west1) | main push'u, yalniz imaja giren dosyalar; `cloudbuild.yaml` |
 | Cloud Run verisi | Gorev `KYS-Publish` 03:30 → `publish-kys.ps1` (kayit `register-kys-publish.ps1`) | PDF'ler paylasimdan (`\\10.10.10.25\Proje\KYS Agent\data\inbox`) yerele kopyalanir, sayfa goruntuleri rsync; DB degistiyse once `yedek/gece-*` (son 14), sonra yukleme + yeni revizyon |

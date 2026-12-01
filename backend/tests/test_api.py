@@ -214,25 +214,25 @@ def test_web_routes_absent_without_web_dir(published, monkeypatch, tmp_path):
         assert c.get("/qa/api/health").json()["ok"] is True
 
 
-def test_web_app_served_with_injection_assets_and_spa_fallback(published, monkeypatch, web_dir):
+def test_web_app_served_at_base_with_injection_and_assets(published, monkeypatch, web_dir):
     with _client(monkeypatch, published, web_dir=web_dir, access_token="GIZLI") as c:  # token açık, statik istemez
-        r = c.get("/qa/app", follow_redirects=False)
-        assert r.status_code in (302, 307) and r.headers["location"] == "/qa/app/"
+        for old in ("/", "/qa", "/qa/app", "/qa/app/", "/qa/app/surecler/PR-04"):  # kök ve eski adresler → /qa/
+            r = c.get(old, follow_redirects=False)
+            assert r.status_code in (302, 307) and r.headers["location"] == "/qa/", old
 
-        r = c.get("/qa/app/")
+        r = c.get("/qa/")
         assert r.status_code == 200 and "kok" in r.text
         assert r.headers["cache-control"] == "no-cache"
         assert "kys_api_base" in r.text and r.text.index("kys_api_base") < r.text.index("<title>")  # <head> başında
         assert "location.origin" in r.text and "http" not in r.text.split("<script>")[1].split("</script>")[0]
 
-        a = c.get("/qa/app/assets/app-abc123.js")
+        a = c.get("/qa/assets/app-abc123.js")
         assert a.status_code == 200 and "immutable" in a.headers["cache-control"]
-        assert c.get("/qa/app/favicon.svg").status_code == 200
+        assert c.get("/qa/favicon.svg").status_code == 200
 
-        # SPA: bilinmeyen yol index.html; eksik dosya 404; dizin dışına çıkış yok
-        spa = c.get("/qa/app/surecler/PR-04")
-        assert spa.status_code == 200 and "kok" in spa.text and "kys_api_base" in spa.text
-        assert c.get("/qa/app/assets/yok.js").status_code == 404
+        # eksik dosya 404; index.html dosya olarak sunulmaz
+        assert c.get("/qa/assets/yok.js").status_code == 404
+        assert c.get("/qa/index.html").status_code in (401, 404, 405)
         # token statik dosyalar için gerekmez ama API ve MCP için gerekir
         assert c.get("/qa/api/stats").status_code == 401
         assert c.post("/qa/mcp", json={}).status_code == 401
@@ -245,4 +245,4 @@ def test_web_app_does_not_affect_mcp_and_api(published, monkeypatch, web_dir):
         r = c.post("/qa/mcp", headers={**h, "Accept": "application/json, text/event-stream"},
                    json={"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}})
         assert r.status_code == 200 and "search_documents" in r.text
-        assert "KYS Sorgu" in c.get("/qa/").text
+        assert "kok" in c.get("/qa/").text  # arayüz derlemesi varken /qa/ uygulamayı sunar

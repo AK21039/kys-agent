@@ -118,11 +118,12 @@ export const resolveApiBase = (): string => {
     // ignore
   }
 
-  // 4. Uygulama /app/ altından açılmışsa: location.origin + location.pathname.replace(/\/app(\/.*)?$/, '')
+  // 4. Sunucudan açılmışsa bulunduğu yol: https://host/qa/ → https://host/qa (eski /qa/app/ de aynı).
+  //    Geliştirme sunucusunda yol "/" olur; orada boş kalır ve vite proxy'si kullanılır.
   if (typeof window !== 'undefined' && window.location) {
     const { origin, pathname } = window.location;
-    if (pathname && /\/app(\/.*)?$/.test(pathname)) {
-      const basePath = pathname.replace(/\/app(\/.*)?$/, '');
+    const basePath = (pathname || '').replace(/\/(app(\/.*)?)?$/, '');
+    if (basePath) {
       return `${origin}${basePath}`;
     }
   }
