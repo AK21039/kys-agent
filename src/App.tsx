@@ -1,3 +1,4 @@
+import { isConflictFinding, isGapFinding } from './utils/findingKinds';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { kysApi } from './services/apiClient';
 import {
@@ -73,7 +74,7 @@ export const App: React.FC = () => {
         kysApi.getHealth(),
         kysApi.getStats(),
         kysApi.getDocuments(),
-        kysApi.getFindings({ limit: 300 }),
+        kysApi.getFindings({ limit: 1000 }),
         kysApi.getReferences().catch(() => null),
         kysApi.getDecisions().catch(() => [] as DecisionItem[]),
       ]);
@@ -121,19 +122,14 @@ export const App: React.FC = () => {
   const conflictCount = useMemo(() => {
     return findings.filter(
       (f) =>
-        f.status === 'ACIK' &&
-        (f.finding_type === 'CAKISMA' || f.finding_type === 'YETKI_ASIMI' || f.finding_type === 'BELIRSIZLIK')
+        f.status === 'ACIK' && isConflictFinding(f)
     ).length;
   }, [findings]);
 
   const gapCount = useMemo(() => {
     return findings.filter(
       (f) =>
-        f.status === 'ACIK' &&
-        (f.finding_type === 'BOSLUK' ||
-          f.finding_type === 'EKSIK_ONAY' ||
-          f.finding_type === 'GUNCELLIK' ||
-          f.finding_type === 'UYGUNSUZLUK')
+        f.status === 'ACIK' && isGapFinding(f)
     ).length;
   }, [findings]);
 

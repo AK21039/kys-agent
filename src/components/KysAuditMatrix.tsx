@@ -1,3 +1,4 @@
+import { findingTypeLabel, isConflictFinding, isGapFinding } from '../utils/findingKinds';
 import React, { useState, useMemo } from 'react';
 import { kysApi } from '../services/apiClient';
 import { FindingItem, FindingStatus, SeverityType, ReferencesResponse } from '../types/kys';
@@ -48,11 +49,11 @@ export const KysAuditMatrix: React.FC<KysAuditMatrixProps> = ({
     return findings.filter((f) => {
       // 1. Mode Filter
       if (mode === 'CONFLICTS') {
-        if (f.finding_type !== 'CAKISMA' && f.finding_type !== 'YETKI_ASIMI' && f.finding_type !== 'BELIRSIZLIK') {
+        if (!isConflictFinding(f)) {
           return false;
         }
       } else if (mode === 'GAPS') {
-        if (f.finding_type !== 'BOSLUK' && f.finding_type !== 'EKSIK_ONAY' && f.finding_type !== 'GUNCELLIK' && f.finding_type !== 'UYGUNSUZLUK') {
+        if (!isGapFinding(f)) {
           return false;
         }
       }
@@ -338,17 +339,7 @@ export const KysAuditMatrix: React.FC<KysAuditMatrixProps> = ({
                       </span>
 
                       <span className="kys-finding-type-tag">
-                        {finding.finding_type === 'CAKISMA'
-                          ? 'Kural Çakışması'
-                          : finding.finding_type === 'YETKI_ASIMI'
-                          ? 'Yetki Uyuşmazlığı'
-                          : finding.finding_type === 'BOSLUK'
-                          ? 'Süreç / Rol Boşluğu'
-                          : finding.finding_type === 'EKSIK_ONAY'
-                          ? 'Eksik Onaycı'
-                          : finding.finding_type === 'GUNCELLIK'
-                          ? 'İptal Forma Atıf'
-                          : 'Uyumsuzluk'}
+                        {findingTypeLabel(finding.finding_type)}
                       </span>
 
                       <span className={`kys-status-label mini ${finding.status.toLowerCase()}`}>

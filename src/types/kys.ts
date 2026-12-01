@@ -241,6 +241,7 @@ export interface FindingItem {
   process_code?: string | null;
   rule_id?: number | null;
   evidence_quote?: string | null;
+  evidence?: { doc_code?: string | null; quote?: string | null }[];
   resolution_notes?: string | null;
   created_at?: string;
 }

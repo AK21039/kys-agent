@@ -1,3 +1,4 @@
+import { FINDING_TYPE_LABEL } from '../utils/findingKinds';
 import React, { useState, useEffect, useCallback } from 'react';
 import { kysApi } from '../services/apiClient';
 import { FindingItem, FindingStatus, FindingType, SeverityType } from '../types/kys';
@@ -24,13 +25,7 @@ const SEVERITIES: (SeverityType | 'HEPSI')[] = ['HEPSI', 'KRITIK', 'ORTA', 'DUSU
 
 const FINDING_TYPES: { value: FindingType | 'HEPSI'; label: string }[] = [
   { value: 'HEPSI', label: 'Tüm Bulgu Tipleri' },
-  { value: 'CAKISMA', label: 'Kural Çakışması' },
-  { value: 'BOSLUK', label: 'Süreç / Rol Boşluğu' },
-  { value: 'GUNCELLIK', label: 'İptal Forma / Dokümana Atıf' },
-  { value: 'YETKI_ASIMI', label: 'Yetki Aşımı / Karar Uyumsuzluğu' },
-  { value: 'EKSIK_ONAY', label: 'Eksik Onaycı / Adım' },
-  { value: 'UYGUNSUZLUK', label: 'Standart / KYS Uyumsuzluğu' },
-  { value: 'BELIRSIZLIK', label: 'Belirsizlik / Tutarsız Eşik' },
+  ...(Object.keys(FINDING_TYPE_LABEL) as FindingType[]).map((t) => ({ value: t, label: FINDING_TYPE_LABEL[t] })),
 ];
 
 const STATUSES: { value: FindingStatus | 'HEPSI'; label: string }[] = [

@@ -10,6 +10,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { DocumentSummary, FindingItem } from '../types/kys';
+import { findingBelongsToDoc, isConflictFinding, isGapFinding } from '../utils/findingKinds';
 
 export interface KysDocGridProps {
   documents: DocumentSummary[];
@@ -40,22 +41,19 @@ export const KysDocGrid: React.FC<KysDocGridProps> = ({
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
 
   // Compute map of document findings
+  // Yalnız açık bulgular sayılır; çözülmüş / yanlış pozitif olanlar listede sayıya girmez.
   const docFindingsMap = useMemo(() => {
     const map: Record<string, { conflicts: FindingItem[]; gaps: FindingItem[] }> = {};
-    findings.forEach((f) => {
-      const code = f.document_code;
-      if (!code) return;
-      if (!map[code]) {
-        map[code] = { conflicts: [], gaps: [] };
-      }
-      if (f.finding_type === 'CAKISMA' || f.finding_type === 'YETKI_ASIMI') {
-        map[code].conflicts.push(f);
-      } else {
-        map[code].gaps.push(f);
-      }
+    const open = findings.filter((f) => f.status === 'ACIK');
+    documents.forEach((d) => {
+      const own = open.filter((f) => findingBelongsToDoc(f, d.code));
+      map[d.code] = {
+        conflicts: own.filter(isConflictFinding),
+        gaps: own.filter(isGapFinding),
+      };
     });
     return map;
-  }, [findings]);
+  }, [findings, documents]);
 
   // Filter documents
   const filteredDocuments = useMemo(() => {

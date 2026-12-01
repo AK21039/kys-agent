@@ -1,3 +1,4 @@
+import { findingBelongsToDoc, findingTypeLabel, isConflictFinding, isGapFinding } from '../utils/findingKinds';
 import React, { useState, useEffect, useCallback } from 'react';
 import { kysApi } from '../services/apiClient';
 import {
@@ -58,17 +59,12 @@ export const KysDocDetail: React.FC<KysDocDetailProps> = ({
     try {
       const [docData, allFindings, docRules] = await Promise.all([
         kysApi.getDocument(code),
-        kysApi.getFindings({ limit: 200 }),
+        kysApi.getFindings({ limit: 1000 }),
         kysApi.getRules({ doc_code: code }).catch(() => [] as RuleItem[]),
       ]);
 
       setDetail(docData);
-      const relevantFindings = allFindings.filter(
-        (f) =>
-          f.document_code === code ||
-          (f.description && f.description.includes(code)) ||
-          (f.title && f.title.includes(code))
-      );
+      const relevantFindings = allFindings.filter((f) => findingBelongsToDoc(f, code));
       setFindings(relevantFindings);
       setRules(docRules);
     } catch (err: unknown) {
@@ -115,17 +111,8 @@ export const KysDocDetail: React.FC<KysDocDetailProps> = ({
     }
   };
 
-  const conflictFindings = findings.filter(
-    (f) => f.finding_type === 'CAKISMA' || f.finding_type === 'YETKI_ASIMI' || f.finding_type === 'BELIRSIZLIK'
-  );
-
-  const gapFindings = findings.filter(
-    (f) =>
-      f.finding_type === 'BOSLUK' ||
-      f.finding_type === 'EKSIK_ONAY' ||
-      f.finding_type === 'GUNCELLIK' ||
-      f.finding_type === 'UYGUNSUZLUK'
-  );
+  const conflictFindings = findings.filter(isConflictFinding);
+  const gapFindings = findings.filter(isGapFinding);
 
   const generateActionableSuggestion = (finding: FindingItem): string => {
     if (finding.resolution_notes) {
@@ -514,11 +501,7 @@ export const KysDocDetail: React.FC<KysDocDetailProps> = ({
                               : 'DÜŞÜK ÇELİŞKİ'}
                           </span>
                           <span className="kys-finding-type-tag">
-                            {finding.finding_type === 'CAKISMA'
-                              ? 'Kural Çakışması'
-                              : finding.finding_type === 'YETKI_ASIMI'
-                              ? 'Yetki Uyuşmazlığı'
-                              : 'Belirsizlik'}
+                            {findingTypeLabel(finding.finding_type)}
                           </span>
                           <span className={`kys-status-label mini ${finding.status.toLowerCase()}`}>
                             {finding.status === 'ACIK'
@@ -660,13 +643,7 @@ export const KysDocDetail: React.FC<KysDocDetailProps> = ({
                             {finding.severity}
                           </span>
                           <span className="kys-finding-type-tag gap">
-                            {finding.finding_type === 'BOSLUK'
-                              ? 'Süreç / Rol Boşluğu'
-                              : finding.finding_type === 'EKSIK_ONAY'
-                              ? 'Eksik Onaycı / Adım'
-                              : finding.finding_type === 'GUNCELLIK'
-                              ? 'İptal Forma Atıf'
-                              : 'KYS Uyumsuzluğu'}
+                            {findingTypeLabel(finding.finding_type)}
                           </span>
                           <span className={`kys-status-label mini ${finding.status.toLowerCase()}`}>
                             {finding.status}
