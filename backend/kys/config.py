@@ -65,6 +65,7 @@ class Settings:
     remote_timeout: int = 90        # openai/gemini istek zaman aşımı (sn); zincirde takılmayı önler
     retry_delays: tuple[float, ...] = (2.0, 6.0)  # 429/503'te aynı modeli yeniden denemeden önceki beklemeler (sn)
     cors_origins: tuple[str, ...] = ()  # KYS_CORS_ORIGINS; boşsa CORS kapalı
+    unauth_redirect: str = ""       # KYS_UNAUTH_REDIRECT: jetonsuz istek bu adrese yönlenir (Cloud Run → Cloudflare)
     inbox_dir: Path = Path("data/inbox")  # zamanlanmış yüklemenin okuduğu doküman klasörü (KYS_INBOX_DIR)
     pages_dir: Path | None = None   # önceden üretilmiş PDF sayfa PNG'leri: <pages_dir>/<dosya_sha256>/<n>.png
     publish_bucket: str = ""        # doluysa `kys scheduled` sonunda yayın kopyası buraya (gs://...) yüklenir
@@ -101,6 +102,7 @@ settings = Settings(
     cors_origins=tuple(o.strip().rstrip("/") for o in os.getenv("KYS_CORS_ORIGINS", "").split(",") if o.strip()),
     base_path="/" + os.getenv("KYS_BASE_PATH", "/qa").strip("/"),
     access_token=os.getenv("KYS_ACCESS_TOKEN", ""),
+    unauth_redirect=os.getenv("KYS_UNAUTH_REDIRECT", "").strip(),
     db_url=os.getenv("KYS_DB_URL", ""),
     allowed_hosts=tuple(h.strip() for h in os.getenv("KYS_ALLOWED_HOSTS", "").split(",") if h.strip()),
     inbox_dir=_resolve(os.getenv("KYS_INBOX_DIR", "data/inbox")),

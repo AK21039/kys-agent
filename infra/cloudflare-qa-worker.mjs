@@ -15,8 +15,8 @@ export default {
     const publicHost = url.host;
     const token = env && env.KYS_TOKEN;
 
-    if (token && publicHost.endsWith(".workers.dev")) {
-      return new Response("This address is closed; use https://qa.paktenops.com", { status: 403 });
+    if (publicHost.endsWith(".workers.dev")) {
+      return Response.redirect("https://paktenops.com/qa/", 302);
     }
     if (url.pathname === "/" || url.pathname === "") {
       return Response.redirect(url.origin + "/qa/", 302);

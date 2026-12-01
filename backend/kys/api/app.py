@@ -110,6 +110,33 @@ class _TokenGuard:
         await self.app(scope, receive, send)
 
 
+class _UnauthRedirect:
+    """Jetonsuz isteği genel adrese (Cloudflare) yönlendirir; yalnız KYS_UNAUTH_REDIRECT tanımlıyken eklenir.
+
+    Cloudflare Worker her isteğe jetonu kendisi ekler; doğrudan Cloud Run adresinden gelen istekte jeton yoktur.
+    Böylece doğrudan adres arayüz kabuğunu ve MCP'yi göstermez, kullanıcı Access girişine düşer.
+    DİKKAT: Worker'da KYS_TOKEN yoksa genel adres de jetonsuz gelir ve sonsuz yönlendirme oluşur.
+    """
+
+    def __init__(self, app, token: str, target: str, open_paths: tuple[str, ...]):
+        self.app, self.token, self.target, self.open_paths = app, token, target, open_paths
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http" and scope["path"] not in self.open_paths:
+            headers = dict(scope.get("headers") or [])
+            if not _token_ok(headers.get(b"authorization", b"").decode(), self.token):
+                if scope["method"] in ("GET", "HEAD"):
+                    await send({"type": "http.response.start", "status": 302,
+                                "headers": [(b"location", self.target.encode()), (b"cache-control", b"no-store")]})
+                    await send({"type": "http.response.body", "body": b""})
+                else:
+                    await send({"type": "http.response.start", "status": 401,
+                                "headers": [(b"content-type", b"application/json")]})
+                    await send({"type": "http.response.body", "body": b'{"detail":"yetkisiz"}'})
+                return
+        await self.app(scope, receive, send)
+
+
 # Web uygulaması API adresi ayarlanmamışsa (localStorage kys_api_base boş) bulunduğu yolun üstünü kullanır:
 # https://host/qa/ → https://host/qa (paktenops.com/qa proxy'sinde de çalışır; eski /qa/app/ de aynı). Kullanıcı değer girdiyse dokunmaz.
 _API_BASE_SCRIPT = (
@@ -379,6 +406,9 @@ def create_app(db_path: Path | str | None = None) -> FastAPI:
 
     # API rotaları önce tanımlandı; kalan {base}/* istekleri (yalnızca /mcp) MCP uygulamasına gider.
     app.mount(base or "/", _TokenGuard(mcp_app, token))
+    if token and s.unauth_redirect:
+        app.add_middleware(_UnauthRedirect, token=token, target=s.unauth_redirect,
+                           open_paths=(f"{base}/api/health",))
     return app
 
 

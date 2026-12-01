@@ -246,3 +246,19 @@ def test_web_app_does_not_affect_mcp_and_api(published, monkeypatch, web_dir):
                    json={"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}})
         assert r.status_code == 200 and "search_documents" in r.text
         assert "kok" in c.get("/qa/").text  # arayüz derlemesi varken /qa/ uygulamayı sunar
+
+
+def test_unauth_redirect_sends_tokenless_requests_to_public_url(published, monkeypatch, web_dir):
+    hedef = "https://ornek.test/qa/"
+    with _client(monkeypatch, published, web_dir=web_dir, access_token="GIZLI", unauth_redirect=hedef) as c:
+        h = {"Authorization": "Bearer GIZLI"}
+        for yol in ("/", "/qa/", "/qa/assets/app-abc123.js", "/qa/api/stats", "/qa/mcp"):  # jetonsuz → genel adres
+            r = c.get(yol, follow_redirects=False)
+            assert r.status_code == 302 and r.headers["location"] == hedef, yol
+        assert c.post("/qa/mcp", json={}).status_code == 401          # GET dışı yönlenmez, reddedilir
+        assert c.get("/qa/api/health").json()["ok"] is True           # durum ucu açık kalır
+        assert "kok" in c.get("/qa/", headers=h).text                 # jetonla (Worker üzerinden) her şey eskisi gibi
+        assert c.get("/qa/api/stats", headers=h).json()["documents"] == 2
+    # jeton tanımlı değilse (yerel sunucu) ayar etkisizdir
+    with _client(monkeypatch, published, web_dir=web_dir, unauth_redirect=hedef) as c:
+        assert "kok" in c.get("/qa/").text

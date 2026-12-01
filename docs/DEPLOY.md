@@ -24,6 +24,7 @@ Konteyner salt okunurdur, işlemci gerektirmez (arama SQLite'ta, cevap üretimi 
 | `KYS_DB_URL` | — | Dosya yoksa açılışta buradan indirilir (R2/S3 imzalı bağlantı vb.) |
 | `KYS_ACCESS_TOKEN` | — | Doluysa `/api` ve `/mcp` için `Authorization: Bearer <anahtar>` gerekir |
 | `KYS_BASE_PATH` | `/qa` | Yol öneki → `paktenops.com/qa` |
+| `KYS_UNAUTH_REDIRECT` | boş | Tanımlıysa jetonsuz her istek (durum ucu hariç) bu adrese yönlenir. Cloud Run'da `https://paktenops.com/qa/`: doğrudan `run.app` adresi Cloudflare Access'e düşer. **Önce Worker'da `KYS_TOKEN` tanımlı olmalı**, yoksa sonsuz yönlendirme olur |
 | `KYS_ALLOWED_HOSTS` | — | MCP için Host beyaz listesi, ör. `paktenops.com` |
 | `KYS_MODEL_QUERY` | `gemini:gemini-3.6-flash,gemini:gemini-3.1-flash-lite,anthropic:claude-haiku-5-5` | Web asistanının model zinciri; virgülle ayrılır, sırayla denenir (aşağıya bakın) |
 | `GEMINI_API_KEY` | — | `gemini:` sağlayıcısı için (Cloud Run'da Secret Manager: `kys-gemini-api-key`) |
