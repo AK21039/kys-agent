@@ -114,6 +114,9 @@ export const KysDocDetail: React.FC<KysDocDetailProps> = ({
 
   const conflictFindings = findings.filter(isConflictFinding);
   const gapFindings = findings.filter(isGapFinding);
+  // Sekme rozeti listedeki gibi yalnız açık bulguları sayar; kapatılanlar sekmede yine görünür.
+  const openConflictCount = conflictFindings.filter((f) => f.status === 'ACIK').length;
+  const openGapCount = gapFindings.filter((f) => f.status === 'ACIK').length;
 
   const generateActionableSuggestion = (finding: FindingItem): string => {
     if (finding.resolution_notes) {
@@ -263,10 +266,10 @@ export const KysDocDetail: React.FC<KysDocDetailProps> = ({
               className={`kys-tab-btn ${activeTab === 'conflicts' ? 'active danger-tab' : ''}`}
               onClick={() => setActiveTab('conflicts')}
             >
-              <ShieldAlert size={15} className={conflictFindings.length > 0 ? 'text-danger' : ''} />
+              <ShieldAlert size={15} className={openConflictCount > 0 ? 'text-danger' : ''} />
               <span>Çelişen Noktalar (Çakışmalar)</span>
-              {conflictFindings.length > 0 ? (
-                <span className="kys-tab-count danger font-mono">{conflictFindings.length}</span>
+              {openConflictCount > 0 ? (
+                <span className="kys-tab-count danger font-mono">{openConflictCount}</span>
               ) : (
                 <span className="kys-tab-count ok font-mono">0</span>
               )}
@@ -279,10 +282,10 @@ export const KysDocDetail: React.FC<KysDocDetailProps> = ({
               className={`kys-tab-btn ${activeTab === 'gaps' ? 'active warn-tab' : ''}`}
               onClick={() => setActiveTab('gaps')}
             >
-              <AlertTriangle size={15} className={gapFindings.length > 0 ? 'text-warn' : ''} />
+              <AlertTriangle size={15} className={openGapCount > 0 ? 'text-warn' : ''} />
               <span>Açık Noktalar & İyileştirme Önerileri</span>
-              {gapFindings.length > 0 ? (
-                <span className="kys-tab-count warn font-mono">{gapFindings.length}</span>
+              {openGapCount > 0 ? (
+                <span className="kys-tab-count warn font-mono">{openGapCount}</span>
               ) : (
                 <span className="kys-tab-count ok font-mono">0</span>
               )}
