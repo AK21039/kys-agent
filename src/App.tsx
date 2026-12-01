@@ -1,3 +1,4 @@
+import { DocNamesProvider } from './components/DocName';
 import { isConflictFinding, isGapFinding } from './utils/findingKinds';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { kysApi } from './services/apiClient';
@@ -228,6 +229,7 @@ export const App: React.FC = () => {
   const isDecisionsView = activeTreeKey === 'DECISIONS';
 
   return (
+    <DocNamesProvider documents={documents}>
     <div className="kys-app-layout">
       {/* Left Navigation Tree */}
       <KysSidebar
@@ -333,6 +335,7 @@ export const App: React.FC = () => {
         />
       )}
     </div>
+    </DocNamesProvider>
   );
 };
 

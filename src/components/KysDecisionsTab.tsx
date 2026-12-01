@@ -1,3 +1,4 @@
+import { DocNameInline } from './DocName';
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { kysApi, MatrixRowResult, MatrixRowStatus, MatrixDocCheck } from '../services/apiClient';
 import { DecisionItem, DocumentSummary, FindingItem, RuleItem } from '../types/kys';
@@ -323,6 +324,7 @@ const MatrixCheckPanel: React.FC<{ onOpenDoc: (code: string) => void; onClose: (
                                       {s.doc_code}
                                       {s.revision ? ` Rev.${s.revision}` : ''}
                                       {s.clause_no ? ` M.${s.clause_no}` : ''}
+                                      <DocNameInline code={s.doc_code} />
                                     </button>
                                   ) : (
                                     <span className="text-muted">kodsuz doküman</span>
@@ -361,6 +363,7 @@ const MatrixCheckPanel: React.FC<{ onOpenDoc: (code: string) => void; onClose: (
                                 >
                                   <div className="font-mono text-xs text-muted">
                                     {s.doc_code || 'kodsuz'}
+                                    <DocNameInline code={s.doc_code} />
                                     {s.revision ? ` Rev.${s.revision}` : ''}
                                     {s.clause_no ? ` · Madde ${s.clause_no}` : ''}
                                     {s.heading ? ` · ${s.heading}` : ''}

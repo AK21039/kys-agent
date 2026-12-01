@@ -1,3 +1,4 @@
+import { DocText } from './DocName';
 import { findingBelongsToDoc, findingTypeLabel, isConflictFinding, isGapFinding } from '../utils/findingKinds';
 import React, { useState, useEffect, useCallback } from 'react';
 import { kysApi } from '../services/apiClient';
@@ -513,11 +514,11 @@ export const KysDocDetail: React.FC<KysDocDetailProps> = ({
                               : 'Yanlış Pozitif'}
                           </span>
                         </div>
-                        <h4 className="kys-conflict-title">{finding.title}</h4>
+                        <h4 className="kys-conflict-title"><DocText text={finding.title} /></h4>
                       </div>
 
                       {/* Conflict Description & Grounding */}
-                      <p className="kys-conflict-desc">{finding.description}</p>
+                      <p className="kys-conflict-desc"><DocText text={finding.description} /></p>
 
                       {/* Side-by-Side Evidence Comparison Box ("Kanıtsız Bulgu Yok") */}
                       <div className="kys-evidence-comparison">
@@ -649,11 +650,11 @@ export const KysDocDetail: React.FC<KysDocDetailProps> = ({
                             {finding.status}
                           </span>
                         </div>
-                        <h4 className="kys-gap-title">{finding.title}</h4>
+                        <h4 className="kys-gap-title"><DocText text={finding.title} /></h4>
                       </div>
 
                       {/* Finding Details */}
-                      <p className="kys-gap-desc">{finding.description}</p>
+                      <p className="kys-gap-desc"><DocText text={finding.description} /></p>
 
                       {/* Evidence */}
                       {finding.evidence_quote && (

@@ -1,3 +1,4 @@
+import { DocNameInline, DocText } from './DocName';
 import { findingTypeLabel, isConflictFinding, isGapFinding } from '../utils/findingKinds';
 import React, { useState, useMemo } from 'react';
 import { kysApi } from '../services/apiClient';
@@ -330,6 +331,7 @@ export const KysAuditMatrix: React.FC<KysAuditMatrixProps> = ({
                         >
                           <FileText size={12} />
                           <span>{finding.document_code}</span>
+                          <DocNameInline code={finding.document_code} />
                           <ExternalLink size={10} />
                         </button>
                       )}
@@ -353,11 +355,11 @@ export const KysAuditMatrix: React.FC<KysAuditMatrixProps> = ({
                       </span>
                     </div>
 
-                    <h3 className="kys-finding-title">{finding.title}</h3>
+                    <h3 className="kys-finding-title"><DocText text={finding.title} /></h3>
                   </div>
 
                   {/* Description */}
-                  <p className="kys-finding-desc">{finding.description}</p>
+                  <p className="kys-finding-desc"><DocText text={finding.description} /></p>
 
                   {/* Evidence Comparison */}
                   {mode === 'CONFLICTS' ? (
@@ -366,6 +368,7 @@ export const KysAuditMatrix: React.FC<KysAuditMatrixProps> = ({
                         <div className="kys-evidence-side-header">
                           <span className="kys-evidence-doc-label font-mono">
                             Kaynak: {finding.document_code || 'Doküman'}
+                            <DocNameInline code={finding.document_code} />
                           </span>
                           <span className="kys-evidence-tag">Birinci Kural</span>
                         </div>
@@ -389,7 +392,7 @@ export const KysAuditMatrix: React.FC<KysAuditMatrixProps> = ({
                           <span className="kys-evidence-tag clash">Uyuşmazlık</span>
                         </div>
                         <div className="kys-evidence-quote-box clash">
-                          <p className="kys-evidence-quote">{finding.description}</p>
+                          <p className="kys-evidence-quote"><DocText text={finding.description} /></p>
                         </div>
                       </div>
                     </div>

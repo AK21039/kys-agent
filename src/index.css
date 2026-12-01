@@ -2219,3 +2219,22 @@ tr:hover td {
   }
 }
 
+
+/* Doküman adı gösterimi (DocName.tsx) */
+.kys-doc-name-inline {
+  display: inline-block;
+  max-width: 28ch;
+  margin-left: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+  font-size: 0.85em;
+  font-weight: 400;
+  opacity: 0.7;
+}
+.kys-doc-name-hover {
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+  cursor: help;
+}
