@@ -1,5 +1,19 @@
 \
  
+## 2026-12-01 Adresler, Cloudflare yonlendirmesi, bulgu tutarliligi
+
+| Konu | Durum | Not |
+|---|---|---|
+| Adresler | Yerel `http://bakim:3007`, bulut `https://paktenops.com/qa` | Arayuz `/qa/` altinda; kok `/` ve eski `/qa/app/...` buraya yonlenir. Arayuz derlemesi yoksa `/qa/` eski sade sayfadir |
+| Dogrudan Cloud Run adresi | Cloud Run'da `KYS_UNAUTH_REDIRECT=https://paktenops.com/qa/` ACIK (revizyon `kys-qa-00028-t2g`) | Jetonsuz GET genel adrese 302, diger yontemler 401; yalniz `/qa/api/health` acik. Worker'da `KYS_TOKEN` olmali, yoksa sonsuz yonlendirme. Geri alma: `gcloud run services update kys-qa --remove-env-vars KYS_UNAUTH_REDIRECT` |
+| Cloudflare `qa` Worker | `infra/cloudflare-qa-worker.mjs` son hali panele yapistirildi (kullanici) | `/` → `/qa/`; `workers.dev` → `paktenops.com/qa/` |
+| PaktenCare | Service worker `navigateFallbackDenylist` icinde `/qa` (PaktenCare 1.0.332) | Yoksa PaktenCare'i acmis tarayicida `/qa` PaktenCare'e duser. `/qa` yolu KYS'ye ayrilmistir (PaktenCare SETUP §9 port tablosu) |
+| Bulgu sayimi | Liste ve dokuman sayfasi ayni kural, yalniz acik bulgular | Tur siniflari ve adlari `src/utils/findingKinds.ts`; bulgu cekme limiti 1000 |
+| Dokuman adi | Kodun yaninda soluk ad / metinde uzerine gelince ad | `src/components/DocName.tsx` |
+| On-prem yeniden baslatma | `Stop-ScheduledTask` tek basina yetmez | Eski `kys.exe` portu tutar, yenisi cikis kodu 3 ile dongude kalir. `guncelle-kys.ps1`'deki gibi surecler de kapatilmali |
+| Kopyalar | `\\10.10.10.25\Proje\KYS Agent` (git, `.ps1` haric sparse) ve Drive `kys-agent` (git degil, duz kopya) | main push'undan sonra elle esitlenir |
+| Acik | Erisim jetonu yenilenmedi (kullanici karari) | Jetonu bilen biri Access'i atlayabilir |
+
 ## 2026-11-30 On-prem sunucu (bakim PC) + gece yayini
 
 Yazilabilir tek kopya bakim PC'dedir; Cloud Run `kys-qa` salt okunur yansidir.
